@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Origin", "operation": "set", "value": "https://www.bilibili.com" },
+        { "header": "Referer", "operation": "set", "value": "https://www.bilibili.com/" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||api.bilibili.com^",
+      "resourceTypes": ["xmlhttprequest"],
+      "requestMethods": ["post"]
+    }
+  }
+]

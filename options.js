@@ -3,7 +3,7 @@
 // 保存通知渠道时，按需 chrome.permissions.request 申请 optional_host_permissions 中对应的域。
 
 import { getSettings, saveSettings, loadState, resetVideosAndBaseline, countByStatus } from './lib/store.js';
-import { checkLogin, fetchToviewItems, aggregateUps, fetchUpName, resolveUserMid } from './lib/api.js';
+import { checkLogin, fetchToviewItems, aggregateUps, fetchUpName, resolveUserMid, reorderToview } from './lib/api.js';
 import { sendTest } from './lib/notify.js';
 import { runPipeline } from './lib/pipeline.js';
 import {
@@ -33,6 +33,7 @@ async function init() {
   $('run_now').addEventListener('click', runNow);
   $('reset_baseline').addEventListener('click', resetBaseline);
   $('btnWlUps').addEventListener('click', loadWlUps);
+  $('btnReorder').addEventListener('click', reorderWl);
   $('svc_test').addEventListener('click', () => svcTest(false));
   $('svc_pull').addEventListener('click', svcPull);
   $('svc_push').addEventListener('click', svcPush);
@@ -439,6 +440,23 @@ async function loadWlUps() {
 function wlUpBanned(u) {
   const mid = String(u.mid);
   return blItems.some(it => blItemMid(it) === mid || it === u.name);
+}
+
+// 重排稍后再看：按作者名拼音升序、同作者内发布旧→新逐条重复加入（不删除）
+async function reorderWl() {
+  const btn = $('btnReorder'), txt = $('btnReorderTxt');
+  btn.disabled = true;
+  try {
+    const r = await reorderToview({
+      onProgress: (n, t) => { txt.textContent = `重排中 ${n}/${t}…`; }
+    });
+    toast(r.message, r.ok ? 'ok' : 'bad');
+    if (r.ok && wlUpsData) loadWlUps();  // 顺序已变，刷新 UP 列表
+  } catch (e) {
+    toast('重排失败：' + e.message, 'bad');
+  }
+  txt.textContent = '重排稍后再看';
+  btn.disabled = false;
 }
 
 // 加入黑名单：写 昵称（mid） 复合条目（按 mid 匹配且自描述），随 persist() 即时写盘
